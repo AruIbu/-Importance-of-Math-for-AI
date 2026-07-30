@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Math for AI — Keyword Flashcards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B2340;
+    --paper:#F6F8FC;
+    --grid-line: rgba(27,35,64,0.07);
+    --teal:#1E9E96;
+    --amber:#E08E00;
+    --violet:#6A4EE8;
+    --coral:#E85D6B;
+    --card-back:#1B2340;
+    --card-back-2:#232C52;
+    --focus:#1B2340;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Space Grotesk', system-ui, sans-serif;
+    background:
+      linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0/28px 28px,
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0/28px 28px,
+      var(--paper);
+    color:var(--ink);
+    min-height:100vh;
+    padding:32px 16px 64px;
+  }
+  .wrap{max-width:1040px;margin:0 auto;}
+
+  header{margin-bottom:28px;}
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--violet);
+    margin:0 0 8px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .eyebrow .seq{display:flex;gap:4px;}
+  .eyebrow .seq span{width:6px;height:6px;border-radius:50%;background:var(--violet);opacity:.35;}
+  .eyebrow .seq span:nth-child(1){opacity:1;}
+  .eyebrow .seq span:nth-child(2){opacity:.75;}
+  .eyebrow .seq span:nth-child(3){opacity:.55;}
+
+  h1{
+    font-size:clamp(28px,4vw,42px);
+    line-height:1.05;
+    margin:0 0 10px;
+    font-weight:700;
+    letter-spacing:-0.01em;
+  }
+  h1 .accent{color:var(--teal);}
+  .sub{
+    font-size:15px;
+    color:#4B547A;
+    max-width:620px;
+    line-height:1.5;
+    margin:0;
+  }
+
+  .controls{
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+    align-items:center;
+    margin:24px 0 22px;
+    font-family:'IBM Plex Mono', monospace;
+  }
+  .progress-track{
+    flex:1 1 220px;
+    height:6px;
+    background:rgba(27,35,64,0.1);
+    border-radius:4px;
+    overflow:hidden;
+    min-width:160px;
+  }
+  .progress-fill{
+    height:100%;
+    background:linear-gradient(90deg, var(--teal), var(--violet));
+    width:10%;
+    transition:width .35s ease;
+  }
+  .progress-label{font-size:13px;color:#4B547A;white-space:nowrap;}
+
+  .btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    border:1.5px solid var(--ink);
+    background:transparent;
+    color:var(--ink);
+    padding:9px 16px;
+    border-radius:999px;
+    cursor:pointer;
+    transition:background .15s ease, color .15s ease, transform .1s ease;
+  }
+  .btn:hover{background:var(--ink);color:#fff;}
+  .btn:active{transform:scale(.97);}
+  .btn:focus-visible, .card:focus-visible, .grid-thumb:focus-visible{
+    outline:3px solid var(--focus);
+    outline-offset:3px;
+  }
+
+  .stage{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:18px;
+  }
+
+  .card{
+    width:100%;
+    max-width:520px;
+    aspect-ratio:5/3.1;
+    perspective:1400px;
+    cursor:pointer;
+  }
+  .card-inner{
+    position:relative;
+    width:100%;height:100%;
+    transform-style:preserve-3d;
+    transition:transform .5s cubic-bezier(.2,.8,.3,1);
+  }
+  .card.flipped .card-inner{transform:rotateY(180deg);}
+  .face{
+    position:absolute;inset:0;
+    backface-visibility:hidden;
+    border-radius:18px;
+    padding:26px 28px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    box-shadow:0 10px 30px rgba(27,35,64,0.15);
+  }
+  .face-front{
+    background:#fff;
+    border:2px solid var(--branch, var(--teal));
+  }
+  .face-back{
+    background:linear-gradient(155deg, var(--card-back), var(--card-back-2));
+    color:#EDEFF7;
+    transform:rotateY(180deg);
+    border:2px solid var(--branch, var(--violet));
+  }
+  .tag-row{
+    display:flex;justify-content:space-between;align-items:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:.08em;
+  }
+  .tag-row .idx{color:var(--branch, var(--teal));}
+  .face-back .tag-row .idx{color:#9FB4FF;}
+  .tag-row .hint{color:#8890AA;}
+  .face-back .tag-row .hint{color:#8FA0D6;}
+
+  .term{
+    font-size:clamp(22px,3.4vw,30px);
+    font-weight:700;
+    line-height:1.15;
+  }
+  .def{
+    font-size:16px;
+    line-height:1.5;
+    font-weight:400;
+  }
+  .pattern-glyph{
+    display:flex;gap:5px;align-items:flex-end;height:22px;
+  }
+  .pattern-glyph i{
+    display:block;width:6px;border-radius:2px;
+    background:var(--branch, var(--teal));
+    opacity:.85;
+  }
+
+  .nav-row{display:flex;gap:14px;align-items:center;}
+
+  .grid-title{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;letter-spacing:.1em;text-transform:uppercase;
+    color:#4B547A;margin:44px 0 14px;
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(96px,1fr));
+    gap:10px;
+  }
+  .grid-thumb{
+    aspect-ratio:1;
+    border-radius:12px;
+    border:1.5px solid rgba(27,35,64,0.14);
+    background:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    text-align:center;
+    padding:6px;
+    cursor:pointer;
+    color:var(--ink);
+    transition:transform .12s ease, border-color .12s ease;
+  }
+  .grid-thumb:hover{transform:translateY(-2px);}
+  .grid-thumb.active{border-color:var(--ink);border-width:2px;}
+  .grid-thumb.seen{background:rgba(30,158,150,0.08);}
+
+  footer{
+    margin-top:40px;
+    font-size:12px;
+    color:#8890AA;
+    font-family:'IBM Plex Mono', monospace;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .card-inner, .progress-fill, .grid-thumb{transition:none !important;}
+  }
+  @media (max-width:480px){
+    .controls{justify-content:center;}
+    .face{padding:20px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow"><span class="seq"><span></span><span></span><span></span></span> Grade 9 · AI · Unit 3.1</p>
+    <h1>Math for AI <span class="accent">— Keyword Deck</span></h1>
+    <p class="sub">Ten terms behind this chapter's core idea: math is the study of patterns, and AI is a way of recognising them. Tap or click a card to flip it — or tab to it and press Enter / Space.</p>
+  </header>
+
+  <div class="controls">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-label" id="progressLabel">Card 1 of 10</div>
+    <button class="btn" id="shuffleBtn" type="button">Shuffle</button>
+    <button class="btn" id="resetBtn" type="button">Reset order</button>
+  </div>
+
+  <div class="stage">
+    <div class="card" id="card" tabindex="0" role="button" aria-pressed="false" aria-label="Flashcard, press Enter or Space to flip">
+      <div class="card-inner" id="cardInner">
+        <div class="face face-front" id="faceFront">
+          <div class="tag-row"><span class="idx" id="idxFront">01 / 10</span><span class="hint">tap to flip</span></div>
+          <div class="term" id="termText">Term</div>
+          <div class="pattern-glyph" id="glyphFront"></div>
+        </div>
+        <div class="face face-back" id="faceBack">
+          <div class="tag-row"><span class="idx" id="idxBack">01 / 10</span><span class="hint">tap to flip back</span></div>
+          <div class="def" id="defText">Definition</div>
+          <div class="pattern-glyph" id="glyphBack"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn" id="prevBtn" type="button">← Previous</button>
+      <button class="btn" id="nextBtn" type="button">Next →</button>
+    </div>
+  </div>
+
+  <p class="grid-title">Jump to any card</p>
+  <div class="grid" id="grid"></div>
+
+  <footer>Grade 9 · CBSE AI · Unit 3.1 — Importance of Math for AI · Interactive Flashcard Deck</footer>
+</div>
+
+<script>
+(function(){
+  const keywords = [
+    { term: "Artificial Intelligence (AI)", def: "The branch of computer science that builds machines able to sense, reason, and learn in order to solve problems intelligently, much like humans do." },
+    { term: "Calculus", def: "The branch of mathematics that studies how quantities change, used in AI to train and improve models by measuring things like the slant of a line or the area under a curve." },
+    { term: "Data", def: "Facts, numbers, images, or text collected and used by an AI system to learn from and make decisions." },
+    { term: "Linear Algebra", def: "The branch of mathematics dealing with numbers, quantities, and their totals, used in AI to find unknown or missing values." },
+    { term: "Mathematics (Math)", def: "The study of numbers, patterns, shapes, and quantities, forming the foundation on which AI systems are built." },
+    { term: "Pattern", def: "A repeated or predictable arrangement — of numbers, images, sounds, or events — that follows a fixed rule." },
+    { term: "Pattern Recognition", def: "The ability to identify a pattern within a set of data, which is the core skill both humans and AI use to make sense of information." },
+    { term: "Prediction", def: "An estimate of a future value or event, made by identifying and extending a pattern found in existing data." },
+    { term: "Probability", def: "The branch of mathematics that measures how likely it is that a particular event will happen, used in AI to predict different events." },
+    { term: "Statistics", def: "The branch of mathematics concerned with exploring, organising, and summarising data, such as finding the middle value or most common value in a data set." }
+  ];
+
+  const branchColors = ["#1E9E96","#E08E00","#6A4EE8","#E85D6B"];
+
+  let order = keywords.map((_,i)=>i);
+  let current = 0;
+  let flipped = false;
+  const seen = new Set();
+
+  const card = document.getElementById('card');
+  const cardInner = document.getElementById('cardInner');
+  const termText = document.getElementById('termText');
+  const defText = document.getElementById('defText');
+  const idxFront = document.getElementById('idxFront');
+  const idxBack = document.getElementById('idxBack');
+  const progressFill = document.getElementById('progressFill');
+  const progressLabel = document.getElementById('progressLabel');
+  const grid = document.getElementById('grid');
+  const faceFront = document.getElementById('faceFront');
+  const faceBack = document.getElementById('faceBack');
+  const glyphFront = document.getElementById('glyphFront');
+  const glyphBack = document.getElementById('glyphBack');
+
+  function buildGlyph(container, n){
+    container.innerHTML = '';
+    const heights = [8,12,16,20,14,10];
+    const count = 4 + (n % 3);
+    for(let i=0;i<count;i++){
+      const bar = document.createElement('i');
+      bar.style.height = heights[i % heights.length] + 'px';
+      container.appendChild(bar);
+    }
+  }
+
+  function render(){
+    const dataIdx = order[current];
+    const item = keywords[dataIdx];
+    const color = branchColors[dataIdx % branchColors.length];
+    card.style.setProperty('--branch', color);
+    termText.textContent = item.term;
+    defText.textContent = item.def;
+    const label = (current+1).toString().padStart(2,'0') + ' / ' + keywords.length;
+    idxFront.textContent = label;
+    idxBack.textContent = label;
+    buildGlyph(glyphFront, dataIdx);
+    buildGlyph(glyphBack, dataIdx);
+
+    flipped = false;
+    card.classList.remove('flipped');
+    card.setAttribute('aria-pressed','false');
+
+    progressFill.style.width = (((current+1)/keywords.length)*100) + '%';
+    progressLabel.textContent = 'Card ' + (current+1) + ' of ' + keywords.length;
+
+    seen.add(dataIdx);
+    renderGrid();
+  }
+
+  function renderGrid(){
+    grid.innerHTML = '';
+    order.forEach((dataIdx, i)=>{
+      const thumb = document.createElement('div');
+      thumb.className = 'grid-thumb' + (i===current ? ' active' : '') + (seen.has(dataIdx) ? ' seen' : '');
+      thumb.tabIndex = 0;
+      thumb.setAttribute('role','button');
+      thumb.setAttribute('aria-label', 'Go to card: ' + keywords[dataIdx].term);
+      thumb.textContent = keywords[dataIdx].term;
+      thumb.addEventListener('click', ()=>{ current = i; render(); });
+      thumb.addEventListener('keydown', (e)=>{
+        if(e.key==='Enter' || e.key===' '){ e.preventDefault(); current = i; render(); }
+      });
+      grid.appendChild(thumb);
+    });
+  }
+
+  function flip(){
+    flipped = !flipped;
+    card.classList.toggle('flipped', flipped);
+    card.setAttribute('aria-pressed', flipped ? 'true':'false');
+  }
+
+  function next(){ current = (current+1) % keywords.length; render(); }
+  function prev(){ current = (current-1+keywords.length) % keywords.length; render(); }
+
+  card.addEventListener('click', flip);
+  card.addEventListener('keydown', (e)=>{
+    if(e.key==='Enter' || e.key===' '){ e.preventDefault(); flip(); }
+    else if(e.key==='ArrowRight'){ e.preventDefault(); next(); }
+    else if(e.key==='ArrowLeft'){ e.preventDefault(); prev(); }
+  });
+
+  document.getElementById('nextBtn').addEventListener('click', next);
+  document.getElementById('prevBtn').addEventListener('click', prev);
+
+  document.getElementById('shuffleBtn').addEventListener('click', ()=>{
+    for(let i=order.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    current = 0;
+    render();
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', ()=>{
+    order = keywords.map((_,i)=>i);
+    current = 0;
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
